@@ -1,6 +1,6 @@
 // Guarda la app en caché para que abra rápido y sin conexión (identificar sí necesita internet).
-const CACHE = 'plantadex-v3';
-const ARCHIVOS = ['./', 'index.html', 'style.css?v=3', 'app.js?v=3', 'manifest.json', 'icon.svg'];
+const CACHE = 'plantadex-v4';
+const ARCHIVOS = ['./', 'index.html', 'style.css?v=4', 'app.js?v=4', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS))));
 self.addEventListener('activate', (e) => e.waitUntil(

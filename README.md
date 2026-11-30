@@ -3,7 +3,7 @@
 ## 1. Consigue tu clave de Pl@ntNet (gratis)
 1. Entra en https://my.plantnet.org/ y crea una cuenta.
 2. En tu perfil copia la **API key** (empieza por `2b10…`).
-3. En **Dominios autorizados** (Authorized domains) añade el dominio donde publiques la web
+3. En https://my.plantnet.org/settings/api-key marca **Expose my API key** y en **Authorized domains** añade tu dominio (p. ej. `inigo78.github.io` y, en otra línea, `https://inigo78.github.io`).
    (por ejemplo `tu-plantadex.netlify.app`). Si no lo haces, Pl@ntNet rechazará las peticiones.
    Límite gratuito: 500 identificaciones al día.
 

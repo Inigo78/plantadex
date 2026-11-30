@@ -122,7 +122,7 @@ async function explicarError(r) {
   try { const j = await r.json(); detalle = j.message || j.error || ''; } catch {}
   const pista = {
     401: 'Pl@ntNet dice que la clave no es válida. Vuelve a copiarla desde my.plantnet.org (pestaña «Settings» / «API key») y pégala en ⚙️.',
-    403: 'Pl@ntNet no permite usar tu clave desde esta web. En my.plantnet.org, en «Authorized domains», añade exactamente: ' + location.hostname + ' (sin https:// ni barras) y guarda.',
+    403: 'Pl@ntNet no permite usar tu clave desde esta web. En my.plantnet.org/settings/api-key: 1) marca «Expose my API key»; 2) en «Authorized domains» añade ' + location.hostname + ' y, en otra línea, ' + location.origin + '; 3) guarda.',
     429: 'Has llegado al límite diario de identificaciones de Pl@ntNet. Vuelve a probar mañana.',
   }[r.status] || 'Pl@ntNet ha respondido con un error.';
   return pista + (detalle ? ' [Error ' + r.status + ': ' + detalle + ']' : ' [Error ' + r.status + ']');
