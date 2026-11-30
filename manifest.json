@@ -1,0 +1,15 @@
+{
+  "name": "Plantadex",
+  "short_name": "Plantadex",
+  "description": "Pokedex de plantas: apunta con la cámara y descubre qué planta es.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#c62828",
+  "theme_color": "#c62828",
+  "lang": "es",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

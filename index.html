@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Plantadex</title>
+  <meta name="theme-color" content="#c62828">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="lens"></div>
+    <div class="leds"><span></span><span></span><span></span></div>
+    <h1>Plantadex</h1>
+    <button id="btnAjustes" class="icon-btn" aria-label="Ajustes">⚙️</button>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="escaner" class="active">📷 Escanear</button>
+    <button data-tab="dex">📖 Mi Plantadex <span id="contador">0</span></button>
+  </nav>
+
+  <!-- ESCÁNER -->
+  <main id="escaner" class="panel active">
+    <div class="screen">
+      <video id="video" playsinline muted autoplay></video>
+      <img id="preview" alt="" hidden>
+      <div id="visor" class="visor"></div>
+      <p id="camMsg" class="cam-msg">Pulsa «Activar cámara» y apunta a una hoja o flor.</p>
+    </div>
+
+    <label class="organo">¿Qué estás enfocando?
+      <select id="organo">
+        <option value="auto">No lo sé (automático)</option>
+        <option value="leaf">Hoja</option>
+        <option value="flower">Flor</option>
+        <option value="fruit">Fruto</option>
+        <option value="bark">Corteza</option>
+      </select>
+    </label>
+
+    <div class="controls">
+      <button id="btnCam" class="btn">Activar cámara</button>
+      <button id="btnShot" class="btn big" disabled>🔍 Identificar</button>
+      <label class="btn secondary">🖼️ Subir foto
+        <input id="fileInput" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+    </div>
+
+    <section id="resultado" class="resultado" hidden></section>
+  </main>
+
+  <!-- POKEDEX -->
+  <main id="dex" class="panel">
+    <p id="dexVacia" class="vacia">Aún no has descubierto ninguna planta. ¡Sal a explorar! 🌱</p>
+    <ul id="dexLista" class="dex-lista"></ul>
+  </main>
+
+  <!-- FICHA -->
+  <dialog id="ficha"></dialog>
+
+  <!-- AJUSTES -->
+  <dialog id="ajustes">
+    <form method="dialog" class="ajustes-form">
+      <h2>Ajustes</h2>
+      <p>Para identificar plantas se usa <b>Pl@ntNet</b> (gratis, hasta 500 identificaciones al día).
+        Crea una cuenta en <a href="https://my.plantnet.org/" target="_blank" rel="noopener">my.plantnet.org</a>,
+        copia tu <i>API key</i> y pégala aquí.</p>
+      <label>Clave de Pl@ntNet
+        <input id="apiKey" type="text" autocomplete="off" placeholder="2b10...">
+      </label>
+      <p class="nota">La clave solo se guarda en este móvil.</p>
+      <div class="row">
+        <button value="cancel" class="btn secondary">Cancelar</button>
+        <button id="btnGuardarKey" value="ok" class="btn">Guardar</button>
+      </div>
+      <hr>
+      <button id="btnBorrar" type="button" class="btn danger">Borrar mi Plantadex</button>
+    </form>
+  </dialog>
+
+  <canvas id="canvas" hidden></canvas>
+  <script src="app.js"></script>
+</body>
+</html>
