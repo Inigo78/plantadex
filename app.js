@@ -12,7 +12,9 @@ let ultimaFoto = null; // Blob de la última foto enviada
 // ---------- almacenamiento ----------
 const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
-const getKey = () => localStorage.getItem(KEY_API) || '';
+// Limpia la clave: quita espacios, saltos de línea y comillas que se cuelan al copiar/pegar.
+const limpiarKey = (k) => String(k || '').replace(/[\s"'`«»“”‘’]/g, '');
+const getKey = () => limpiarKey(localStorage.getItem(KEY_API));
 const getDex = () => leer(KEY_DEX, []);
 
 // ---------- pestañas ----------
@@ -103,9 +105,7 @@ async function identificar(blob) {
   try {
     const r = await fetch(url, { method: 'POST', body: form });
     if (r.status === 404) return mostrarError('No he reconocido ninguna planta. Acércate más a una hoja o flor y prueba otra vez.');
-    if (r.status === 401 || r.status === 403) return mostrarError('La clave de Pl@ntNet no es válida o esta web no está autorizada en tu cuenta (mira la guía, apartado «Dominios autorizados»).');
-    if (r.status === 429) return mostrarError('Has llegado al límite diario de identificaciones de Pl@ntNet. Vuelve a probar mañana.');
-    if (!r.ok) return mostrarError('Pl@ntNet ha respondido con un error (' + r.status + ').');
+    if (!r.ok) return mostrarError(await explicarError(r));
     const data = await r.json();
     mostrarResultados(data.results || []);
   } catch (e) {
@@ -114,6 +114,18 @@ async function identificar(blob) {
     visor.classList.remove('scan');
     camMsg.textContent = 'Pulsa «Activar cámara» para escanear otra planta.';
   }
+}
+
+// Traduce los errores de Pl@ntNet a algo entendible, incluyendo el mensaje original.
+async function explicarError(r) {
+  let detalle = '';
+  try { const j = await r.json(); detalle = j.message || j.error || ''; } catch {}
+  const pista = {
+    401: 'Pl@ntNet dice que la clave no es válida. Vuelve a copiarla desde my.plantnet.org (pestaña «Settings» / «API key») y pégala en ⚙️.',
+    403: 'Pl@ntNet no permite usar tu clave desde esta web. En my.plantnet.org, en «Authorized domains», añade exactamente: ' + location.hostname + ' (sin https:// ni barras) y guarda.',
+    429: 'Has llegado al límite diario de identificaciones de Pl@ntNet. Vuelve a probar mañana.',
+  }[r.status] || 'Pl@ntNet ha respondido con un error.';
+  return pista + (detalle ? ' [Error ' + r.status + ': ' + detalle + ']' : ' [Error ' + r.status + ']');
 }
 
 function mostrarError(msg) { resultado.innerHTML = '<p class="aviso">' + esc(msg) + '</p>'; }
@@ -211,7 +223,23 @@ function abrirFicha(d) {
 
 // ---------- ajustes ----------
 $('#btnAjustes').addEventListener('click', () => { $('#apiKey').value = getKey(); $('#ajustes').showModal(); });
-$('#btnGuardarKey').addEventListener('click', () => localStorage.setItem(KEY_API, $('#apiKey').value.trim()));
+$('#btnGuardarKey').addEventListener('click', () => localStorage.setItem(KEY_API, limpiarKey($('#apiKey').value)));
+$('#btnProbarKey').addEventListener('click', async () => {
+  const key = limpiarKey($('#apiKey').value);
+  const out = $('#estadoKey');
+  if (!key) { out.textContent = 'Primero pega la clave.'; return; }
+  out.textContent = 'Comprobando…';
+  canvas.width = canvas.height = 64;
+  const g = canvas.getContext('2d'); g.fillStyle = '#3a7d2c'; g.fillRect(0, 0, 64, 64);
+  const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg'));
+  const form = new FormData(); form.append('images', blob, 'prueba.jpg'); form.append('organs', 'auto');
+  try {
+    const r = await fetch('https://my-api.plantnet.org/v2/identify/all?api-key=' + encodeURIComponent(key), { method: 'POST', body: form });
+    // 404 = la clave funciona pero la imagen de prueba no es una planta (es lo esperado)
+    if (r.ok || r.status === 404) { localStorage.setItem(KEY_API, key); out.textContent = '✅ La clave funciona y se ha guardado.'; }
+    else out.textContent = '❌ ' + await explicarError(r);
+  } catch { out.textContent = '❌ No se pudo conectar con Pl@ntNet. Revisa la conexión.'; }
+});
 $('#btnBorrar').addEventListener('click', () => {
   if (confirm('¿Seguro que quieres borrar todas las plantas descubiertas?')) {
     localStorage.removeItem(KEY_DEX); actualizarContador(); pintarDex(); $('#ajustes').close();
